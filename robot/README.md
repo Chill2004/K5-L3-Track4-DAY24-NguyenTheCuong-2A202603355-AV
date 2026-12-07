@@ -8,7 +8,7 @@ Các dạng lỗi gồm bánh trượt hệ số 1,08–1,15, gyro trôi đến 
 
 ![Mô phỏng MuJoCo, TurtleBot3 quét LiDAR giữa bốn người đi bộ](../guide/assets/robot-people.gif)
 
-Clip minh họa phòng MuJoCo từ repo mô phỏng robot `track4-sim-resources` của Track 4. Phần chấm chạy world NumPy 2D và EKF bạn viết.
+Clip minh họa phòng MuJoCo từ repo mô phỏng robot `track4-sim-resources` của Track 4, do **Trần Đình Minh Vương (CAIR, lead mảng làm dữ liệu cho Imitation learning from Demonstrations)** phát triển. Phần chấm chạy world NumPy 2D và EKF bạn viết.
 
 ## Cài đặt
 

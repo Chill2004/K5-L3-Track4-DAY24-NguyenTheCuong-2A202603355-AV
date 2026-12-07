@@ -172,7 +172,7 @@ robot/                nhánh Robot (mô phỏng numpy viết riêng cho lab)
 ## Ghi công
 
 - **Nhánh AV:** gói `av/avsim/` lấy nguyên từ **AI20K-AV-SIM (tác giả: anh Nguyễn Mậu Dũng)**, MIT licence, "Copyright (c) 2026 av-sim contributors", commit `e1486df`. Kịch bản FusionNight, mô hình cảm biến, cách tiêm lỗi và bộ chạy số đo trễ đều của AV-SIM, không sửa. Xem [`av/LICENSE`](av/LICENSE) và [`av/NOTICE`](av/NOTICE). Khung rubric 35/20/20/15/10 theo lab Ngày 9 của anh Dũng.
-- **Nhánh Robot:** phòng 10 × 10 m, cảm biến và người đi bộ (`robot/robot_lab/world.py`) viết riêng cho lab bằng numpy. Clip quay từ repo mô phỏng robot `track4-sim-resources` của Track 4. Quy tắc seed cá nhân giống `avsim.seeds.student_seed`.
+- **Nhánh Robot:** phòng 10 × 10 m, cảm biến và người đi bộ (`robot/robot_lab/world.py`) viết riêng cho lab bằng numpy. Clip quay từ repo mô phỏng robot `track4-sim-resources` của Track 4, do **Trần Đình Minh Vương (CAIR, lead mảng làm dữ liệu cho Imitation learning from Demonstrations)** phát triển. Quy tắc seed cá nhân giống `avsim.seeds.student_seed`.
 - **Bonus dữ liệu thật:** định dạng bộ ONCE (Mao và cộng sự, 2021), CC BY-NC-SA 4.0; xem mục bonus ở trên.
 
 VinUniversity · AI20K · Track 4.
