@@ -1,0 +1,67 @@
+# Day 24 · AV · Hợp nhất cảm biến và dự đoán chuyển động
+
+[Chọn nhánh](../README.md) · [Guide HTML](guide/index.html) · [Checkpoint](CHECKPOINTS.md) · [Rubric](RUBRIC.md) · [Nộp bài](SUBMISSION.md)
+
+FusionNight kéo dài 36 s trên cao tốc ba làn vào đêm mưa. Ego chạy khoảng 11 m/s. Quan sát xe cắt vào khoảng giây 10, xe tải rời làn khoảng giây 16, xe bị che khuất và xe vượt ở khoảng giây 14–17.
+
+| Cảm biến | Tần số | Trễ danh định | Vector đo | Góc nhìn | Tầm |
+|---|---:|---:|---|---:|---:|
+| LiDAR | 10 Hz | 0,10 s | x, y | 180° | 70 m |
+| Radar | 20 Hz | 0,05 s | range, bearing, range rate | 70° | 120 m |
+| Camera | 10 Hz | 0,08 s | range, bearing | 100° | 60 m |
+
+Scaffold quản lý track, xác nhận sau 4 hit và giữ track khi mất số đo tối đa 1,5 s. TN A/B dùng 4 seed tuning sạch. TN C dùng cùng tập tuning với lỗi công khai theo thứ tự radar bias, camera latency, LiDAR dropout, camera bias. Có 4 seed eval với lỗi ẩn.
+
+![Mô phỏng FusionNight, xe cắt vào làn ego](../guide/assets/av-cutin.gif)
+
+![Mô phỏng trên seed tuning, camera bắt đầu lệch ở giây 10](../guide/assets/av-camera-bias.gif)
+
+Hai clip từ AI20K-AV-SIM (tác giả: anh Mậu Dũng), MIT licence. Clip đầu có track hợp nhất và nón dự đoán 6 s. Xem [ghi công](NOTICE).
+
+## Cài đặt
+
+Chạy từ thư mục `av/`. Đổi `MSSV` thành mã số của bạn. Trên Windows, thay `source` bằng `\.venv\Scripts\Activate.ps1` và dùng `python` tương ứng. Máy cần Python 3.10+ và các gói trong requirements.txt. Sau khi cài gói, mô phỏng chạy offline.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run_lab.py check --mssv MSSV
+```
+
+Trên starter, lệnh check báo các TODO chưa làm và trả mã 1. Nếu đã thấy phiên bản Python, NumPy và danh sách seed, hãy bắt đầu với TODO 1.
+
+## Viết TODO
+
+Mở [av_lab/solution.py](av_lab/solution.py). Chạy `python -m pytest -q tests -k todo1` cho bước đầu và bỏ `-k todo1` để chạy cả bộ. Trên starter, test TODO chưa làm báo `NotImplementedError` và bonus chưa làm được bỏ qua.
+
+| TODO | Hàm | Việc cần làm | Điểm |
+|---|---|---|---:|
+| 1 | `cv_transition`, `process_noise` | Chuyển trạng thái CV và nhiễu quá trình | 2 |
+| 2 | `h_polar`, `H_polar`, `joseph_update` | Số đo cực, Jacobian và cập nhật EKF | 2 |
+| 3 | `nis_statistic`, `nis_consistency`, `innovation_whiteness` | Nhất quán và tự tương quan innovation | 2 |
+| 4 | `gate_and_associate` | Gating và ghép toàn cục | 2 |
+| 5 | `estimate_time_offset` | Tìm offset trên lưới ứng viên | 2 |
+| 6 | `predict_cv`, `estimate_turn_rate`, `predict_ctrv` | Dự đoán CV và CTRV | 2 |
+| 7 | `predict_multimodal`, `brier_min_fde` | Ba mode đổi hoặc giữ làn, sai số có xác suất | 2 |
+| 8 | `diagnose` | Tìm cảm biến, loại lỗi và thời điểm | 2 |
+
+## Thí nghiệm
+
+Trước từng thí nghiệm, dùng `predict` để ghi dự đoán ít nhất 40 ký tự kèm cơ chế. [Checkpoint](CHECKPOINTS.md) có lệnh theo trình tự. Runner chọn thiết lập trên tuning và ghi hàng eval để báo cáo.
+
+### A · Độ tươi và lag
+
+So timestamp với lag 0 / 0,05 / 0,10 / 0,15 / 0,25 / 0,40 s, cùng lượt dùng giờ đến. Đọc RMSE, NIS trong dải, HOTA và số đo bỏ trong `results/A.csv`. Dự đoán vị trí điểm gãy và giải thích bằng chênh lệch trễ. Định lượng độ lệch vị trí theo v·Δt ở 11 m/s. TN B và C lấy lag đã chọn từ A.
+
+### B · Quỹ đạo và cảnh báo phanh
+
+So CV, CTRV, đa mode theo ADE/FDE ở 1, 3, 6 s. Miss ở FDE > 2 m. Ghi minFDE và brier-minFDE với ba mode. Điểm công bố với số mode khác cần quy ước so sánh riêng. Luật cảnh báo xét mode có p ≥ p*, tâm xe qua vạch làn ego trong 3 s và TTC < 3 s. Xe đã ở làn ego bị loại. Cảnh báo đúng khi phát trong 3,5 s trước lúc xâm nhập, kể cả thời điểm xâm nhập. Quét p* từ tập 0,05 / 0,1 / 0,2 / 0,3 / 0,5 trên tuning với chi phí 4 × bỏ sót + báo giả. Đối chiếu p* chọn được với mốc 0,2. Xác suất viết tay của ba mode đã được hiệu chỉnh đến đâu? Mô hình đứng đầu theo ADE có đứng đầu theo chi phí cảnh báo?
+
+### C · Chẩn đoán
+
+Dự đoán thống kê nào lộ dấu hiệu sớm cho từng loại lỗi. Đọc NIS khi bỏ lần lượt từng cảm biến, độ trắng và dấu hiệu mất ghép. Chạy C, rồi `diagnose`, commit kết quả vừa ghi, cuối cùng `reveal`. Reveal đối chiếu lỗi ẩn và cập nhật hàng eval với số liệu trước/sau bù. Bias và trễ có thể bù từ ước lượng. Với dropout, phân tích coast và gating vì số đo đã mất. Trình bày giới hạn mô hình nhiễu radar khi chuyển sang thực tế.
+
+## Tự kiểm và nộp
+
+Dùng [mẫu báo cáo](report_template.md) và xem [quy tắc](RULES.md). Chạy `python verify.py --mssv MSSV --rerun` sau reveal. Hạn mặc định **23:59 ngày 10/12/2026 (UTC+7)**.

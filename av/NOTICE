@@ -1,0 +1,27 @@
+NOTICE — Day 24 AV branch (Sensor Fusion & Motion Prediction)
+
+This folder vendors AI20K-AV-SIM (tác giả: anh Nguyễn Mậu Dũng), MIT licence.
+Upstream commit: e1486df884b1d8a0e2e037cdd13afe6a899598ce
+The upstream licence is in ./LICENSE ("Copyright (c) 2026 av-sim contributors").
+
+Vendored files (upstream path -> this folder)
+  python/avsim/**   -> avsim/**   (as-is, not modified; the package
+                                   avsim/reference/ is not included)
+
+Scenario and runner
+  The FusionNight scenario, the sensor models, the fault injection, the
+  delayed-measurement runner and the tracking metrics all come from AV-SIM
+  unchanged. Your tracker plugs into AV-SIM through av_lab/scaffold.py.
+
+Rubric
+  The 35/20/20/15/10 split follows the Ngày 9 lab of anh Nguyễn Mậu Dũng.
+  The rubric items were adapted to the TODOs and experiments of this lab.
+
+Written for the Day 24 lab (same MIT terms)
+  av_lab/__init__.py, av_lab/solution.py (TODO 1-8, bonus), av_lab/scaffold.py,
+  av_lab/experiments.py, run_lab.py, verify.py, tests/, and all Markdown
+  documents.
+
+Results
+  Every number produced here comes from the simulator. It says nothing about a
+  real vehicle.
