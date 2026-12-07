@@ -15,7 +15,23 @@ Chọn `L3` hoặc `L4` theo lớp. Viết họ tên liền, không dấu. Ví d
 - Đặt báo cáo tại `report/individual/<MSSV>_<HoTen>.md`. Dùng đúng MSSV đã truyền vào `--mssv`. [Chọn mẫu báo cáo](report/individual/README.md).
 - Giữ commit chẩn đoán trước `reveal` trong lịch sử nhánh nộp. Từ thư mục nhánh, chạy `python verify.py --mssv MSSV --rerun`. Verifier kiểm commit ghi trong `runs.csv`. Xem [rubric](RUBRIC.md) cho các mục Coach đối chiếu riêng.
 - Xử lý dòng `FAIL` trước khi nộp. Với `WARN` về hiệu năng, giữ kết quả máy sinh và giải thích trong báo cáo. Verifier vẫn kiểm tái lập khi hồ sơ hợp lệ.
-- Nếu đã bắt đầu từ bố cục cũ, cập nhật fork rồi chuyển lời giải và các tệp kết quả vào nhánh tương ứng dưới `src/`. Chuyển báo cáo sang `report/individual/` và đổi tên theo mẫu. Nếu đã chạy `reveal`, giữ nguyên `runs.csv` và commit chẩn đoán trong lịch sử nhánh nộp. Verifier đọc lời giải và chẩn đoán ở đường dẫn cũ trong commit đó. Nếu chưa chạy `reveal`, thực hiện [các bước chốt kết quả](CHECKPOINTS.md#chốt-kết-quả-trước-khi-reveal) từ bố cục mới.
+
+## Cập nhật fork từ bố cục cũ
+
+Dùng các bước này nếu fork có thư mục `av/` hoặc `robot/` ngay ở gốc repo. Nếu một lần gộp trước đang dừng vì xung đột, lưu riêng mọi chỉnh sửa đã làm khi xử lý xung đột, rồi chạy `git merge --abort` trước khi thử lại.
+
+1. Từ gốc fork, commit lời giải, báo cáo và các tệp kết quả đã có. Chạy `git status --short` để kiểm tra thư mục làm việc đã sạch.
+2. Sau khi bản mới có trên `main` của repo Học viên, chạy từng lệnh sau từ gốc fork. Chạy lệnh gộp sau khi lệnh tải bản mới thành công.
+
+   ```bash
+   git fetch https://github.com/VinUni-AI20k/K5-L3L4-Track4-Day24-Sensor-Fusion-Prediction.git main
+   git -c merge.directoryRenames=true merge --no-edit FETCH_HEAD
+   ```
+
+   Tùy chọn này cho Git chuyển các tệp đã commit theo thư mục được đổi tên. Nếu Git vẫn báo xung đột, gửi `git status --short` cho Coach để được hỗ trợ.
+
+3. Kiểm tra lời giải và các tệp kết quả nằm trong `src/av/` hoặc `src/robot/` theo nhánh đã chọn. Nếu báo cáo cũ được chuyển thành `src/av/report.md` hoặc `src/robot/report.md`, chuyển tệp đó vào `report/individual/<MSSV>_<HoTen>.md` bằng MSSV và họ tên của bạn. Commit việc chuyển báo cáo.
+4. Nếu đã chạy `reveal` ở bố cục cũ, giữ nguyên `runs.csv` và commit chẩn đoán trong lịch sử nhánh nộp. Verifier đọc lời giải và chẩn đoán ở đường dẫn cũ trong commit đó. Nếu chưa chạy `reveal`, thực hiện [các bước chốt kết quả](CHECKPOINTS.md#chốt-kết-quả-trước-khi-reveal) từ bố cục mới. Sau đó quay lại [tệp nộp và bước kiểm](#tệp-nộp-và-bước-kiểm).
 
 ## Gửi link
 
