@@ -72,7 +72,7 @@ So CV, CTRV và đa mode theo ADE tổng hợp, dùng toàn bộ lưới dự b�
 
 ### C · Chẩn đoán
 
-Dự đoán dấu hiệu nào xuất hiện sớm với từng loại lỗi. Sau TODO và bonus cuối, chạy `all` theo [checkpoint](CHECKPOINTS.md) để tạo lại A–C và chẩn đoán. Commit rồi mới `reveal`.
+Dự đoán dấu hiệu nào xuất hiện sớm với từng loại lỗi. Sau khi hoàn tất TODO và phần bonus nếu làm, chạy `all` theo [checkpoint](CHECKPOINTS.md) để tạo lại A–C và chẩn đoán. Commit rồi mới `reveal`.
 
 Sau reveal, lọc các hàng `eval` trong `results/C.csv`. Dùng `diagnosis`, `correct` và `onset_error` để đối chiếu chẩn đoán. So `pre_nis_mean` với `nis_mean` và `pre_mota` với `mota` để mô tả ảnh hưởng trước và sau bù. NIS bỏ từng cảm biến và độ trắng là tín hiệu dùng trong phương pháp chẩn đoán. Khi mô tả các tín hiệu này, chỉ ra phần code liên quan. Với dropout, giải thích giới hạn của coast và gating. Nêu giới hạn của mô hình nhiễu radar khi chuyển sang thực tế.
 

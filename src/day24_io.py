@@ -102,10 +102,14 @@ def require_diagnosis_commit(directory, solution_path, res, *, revision=None):
 
     try:
         commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+        prefix = "./"
         if revision is not None:
             git("merge-base", "--is-ancestor", commit, "HEAD")
-        saved = json.loads(git("show", f"{commit}:./results.json"))
-        saved_solution = git("show", f"{commit}:./{solution_path}")
+            if not git("ls-tree", "--name-only", commit, "--", "results.json"):
+                # Before the skeleton migration, av/ and robot/ lived at the repo root.
+                prefix = f"{directory.name}/"
+        saved = json.loads(git("show", f"{commit}:{prefix}results.json"))
+        saved_solution = git("show", f"{commit}:{prefix}{solution_path}")
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         raise ValueError(f"Thiếu commit chẩn đoán hợp lệ tại {ref}. {action}") from error
 

@@ -67,7 +67,7 @@ Lệnh B đã chấm cả C = 0,1 và 1,2 m. Lọc `stops` của từng hàng th
 
 ### C · Phát hiện trôi
 
-Dự đoán NIS cửa sổ hay CUSUM báo sớm hơn và ở dạng lỗi nào. Sau TODO và bonus cuối, chạy `all` theo [checkpoint](CHECKPOINTS.md) để tạo lại A–C và chẩn đoán. Commit rồi mới `reveal`.
+Dự đoán NIS cửa sổ hay CUSUM báo sớm hơn và ở dạng lỗi nào. Sau khi hoàn tất TODO và phần bonus nếu làm, chạy `all` theo [checkpoint](CHECKPOINTS.md) để tạo lại A–C và chẩn đoán. Commit rồi mới `reveal`.
 
 Trong `results/C.csv`, so hai phương pháp trên **tuning** với cùng seed và ngưỡng `h`. Dùng `delay`, `false_alarms_per_min` và `delay_censored` để ghi rõ các lượt có lỗi mà phép thử chưa phát hiện. Sau reveal, báo riêng kết quả **eval** của cấu hình đã chốt.
 
