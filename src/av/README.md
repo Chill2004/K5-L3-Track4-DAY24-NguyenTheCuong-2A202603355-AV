@@ -1,6 +1,6 @@
 # Day 24 · AV · Hợp nhất cảm biến và dự đoán chuyển động
 
-[Chọn nhánh](../README.md) · [Guide HTML](guide/index.html) · [Checkpoint](CHECKPOINTS.md) · [Rubric](RUBRIC.md) · [Nộp bài](SUBMISSION.md)
+[Chọn nhánh](../../README.md) · [Guide HTML](guide/index.html) · [Checkpoint](CHECKPOINTS.md) · [Rubric](RUBRIC.md) · [Nộp bài](SUBMISSION.md)
 
 FusionNight kéo dài 36 s trên cao tốc ba làn vào đêm mưa. Ego chạy khoảng 11 m/s. Quan sát xe cắt vào khoảng giây 10, xe tải rời làn khoảng giây 16, xe bị che khuất và xe vượt ở khoảng giây 14–17.
 
@@ -12,15 +12,27 @@ FusionNight kéo dài 36 s trên cao tốc ba làn vào đêm mưa. Ego chạy k
 
 Scaffold quản lý track, xác nhận sau 4 hit và giữ track khi mất số đo tối đa 1,5 s. TN A/B dùng 4 seed tuning sạch. TN C dùng cùng tập tuning với lỗi công khai theo thứ tự radar bias, camera latency, LiDAR dropout, camera bias. Có 4 seed eval với lỗi ẩn.
 
-![Mô phỏng FusionNight, xe cắt vào làn ego](../guide/assets/av-cutin.gif)
+![Mô phỏng FusionNight, xe cắt vào làn ego](../../docs/guide/assets/av-cutin.gif)
 
-![Mô phỏng trên seed tuning, camera bắt đầu lệch ở giây 10](../guide/assets/av-camera-bias.gif)
+![Mô phỏng trên seed tuning, camera bắt đầu lệch ở giây 10](../../docs/guide/assets/av-camera-bias.gif)
 
 Hai clip từ AI20K-AV-SIM (tác giả: anh Mậu Dũng), MIT licence. Clip đầu có track hợp nhất và nón dự đoán 6 s. Xem [ghi công](NOTICE).
 
 ## Cài đặt
 
-Chạy từ thư mục `av/`. Đổi `MSSV` thành mã số của bạn. Trên Windows, thay `source` bằng `\.venv\Scripts\Activate.ps1` và dùng `python` tương ứng. Máy cần Python 3.10+ và các gói trong requirements.txt. Sau khi cài gói, mô phỏng chạy offline.
+Chạy từ thư mục `src/av/` với Python 3.10 trở lên. Đổi `MSSV` thành mã số của bạn. Sau khi cài gói, mô phỏng chạy offline.
+
+Trên Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_lab.py check --mssv MSSV
+```
+
+Trong các lệnh sau, dùng `.\.venv\Scripts\python.exe` thay cho `python`. Nếu đã kích hoạt venv bằng `.\.venv\Scripts\Activate.ps1`, dùng `python`.
+
+Trên macOS hoặc Linux:
 
 ```bash
 python -m venv .venv
@@ -56,7 +68,7 @@ So timestamp với lag 0 / 0,05 / 0,10 / 0,15 / 0,25 / 0,40 s, cùng lượt dù
 
 ### B · Quỹ đạo và cảnh báo phanh
 
-So CV, CTRV, đa mode theo ADE/FDE ở 1, 3, 6 s. Miss ở FDE > 2 m. Ghi minFDE và brier-minFDE với ba mode. Điểm công bố với số mode khác cần quy ước so sánh riêng. Luật cảnh báo xét mode có p ≥ p*, tâm xe qua vạch làn ego trong 3 s và TTC < 3 s. Xe đã ở làn ego bị loại. Cảnh báo đúng khi phát trong 3,5 s trước lúc xâm nhập, kể cả thời điểm xâm nhập. Quét p* từ tập 0,05 / 0,1 / 0,2 / 0,3 / 0,5 trên tuning với chi phí 4 × bỏ sót + báo giả. Đối chiếu p* chọn được với mốc 0,2. Xác suất viết tay của ba mode đã được hiệu chỉnh đến đâu? Mô hình đứng đầu theo ADE có đứng đầu theo chi phí cảnh báo?
+So CV, CTRV và đa mode theo ADE tổng hợp, dùng toàn bộ lưới dự báo đến 6 s, và FDE tại 1, 3, 6 s. Miss ở FDE > 2 m. Ghi minFDE và brier-minFDE với ba mode. Điểm công bố với số mode khác cần quy ước so sánh riêng. Luật cảnh báo xét mode có p ≥ p*, tâm xe qua vạch làn ego trong 3 s và TTC < 3 s. Xe đã ở làn ego bị loại. Cảnh báo đúng khi phát trong 3,5 s trước lúc xâm nhập, kể cả thời điểm xâm nhập. Quét p* từ tập 0,05 / 0,1 / 0,2 / 0,3 / 0,5 trên tuning với chi phí 4 × bỏ sót + báo giả. Dùng các hàng tuning để đối chiếu chi phí của đa mode tại p* đã chọn và mốc 0,2. Eval ghi kết quả tại ngưỡng đã chọn. Xác suất viết tay của ba mode đã được hiệu chỉnh đến đâu? ADE và chi phí cảnh báo của đa mode phản ánh những khía cạnh nào của quyết định phanh?
 
 ### C · Chẩn đoán
 
@@ -64,4 +76,4 @@ Dự đoán thống kê nào lộ dấu hiệu sớm cho từng loại lỗi. Đ
 
 ## Tự kiểm và nộp
 
-Dùng [mẫu báo cáo](report_template.md) và xem [quy tắc](RULES.md). Chạy `python verify.py --mssv MSSV --rerun` sau reveal. Hạn mặc định **23:59 ngày 10/12/2026 (UTC+7)**.
+Dùng [mẫu báo cáo](../../report/individual/AV-template.md) và xem [quy tắc](RULES.md). Chạy `python verify.py --mssv MSSV --rerun` sau reveal. Hạn mặc định **23:59 ngày 10/12/2026 (UTC+7)**.

@@ -11,7 +11,7 @@
 
 ## B · Quỹ đạo và quyết định
 
-- Dự đoán ban đầu. Bảng theo mô hình, horizon và p*.
+- Dự đoán ban đầu. Bảng ADE tổng hợp và FDE theo mốc cho ba mô hình. Bảng chi phí cảnh báo của đa mode theo p* trên tuning.
 - Đối chiếu ADE/FDE, miss, minFDE và brier-minFDE với chi phí cảnh báo. So p* chọn trên tuning với 0,2. Bàn về độ hiệu chỉnh xác suất và điều kiện cảnh báo đúng.
 - Ghi split, metric, đơn vị và cơ chế giải thích.
 

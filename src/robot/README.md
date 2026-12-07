@@ -1,18 +1,30 @@
 # Day 24 · Robot · Hợp nhất cảm biến và dự đoán chuyển động
 
-[Chọn nhánh](../README.md) · [Guide HTML](guide/index.html) · [Checkpoint](CHECKPOINTS.md) · [Rubric](RUBRIC.md) · [Nộp bài](SUBMISSION.md)
+[Chọn nhánh](../../README.md) · [Guide HTML](guide/index.html) · [Checkpoint](CHECKPOINTS.md) · [Rubric](RUBRIC.md) · [Nộp bài](SUBMISSION.md)
 
 World 2D là phòng 10 × 10 m với robot vi sai khoảng 0,5 m/s và 6 beacon. Odometry chạy 50 Hz, gyro 100 Hz, LiDAR 10 Hz. LiDAR đo cự ly và góc đến beacon, đồng thời phát hiện người. Offset quét nằm trong khoảng 0–200 ms. Bốn người đi đều, quay đều, đi–dừng và đi ngẫu nhiên.
 
 Các dạng lỗi gồm bánh trượt hệ số 1,08–1,15, gyro trôi đến 0,03 rad/s và LiDAR nhảy thêm 150 ms. Độ lớn lỗi là thật, tốc độ xuất hiện được nén lại để quan sát trong một lần chạy khoảng 60 s. Bộ tuning có lỗi công khai và bộ eval có lỗi ẩn.
 
-![Mô phỏng MuJoCo, TurtleBot3 quét LiDAR giữa bốn người đi bộ](../guide/assets/robot-people.gif)
+![Mô phỏng MuJoCo, TurtleBot3 quét LiDAR giữa bốn người đi bộ](../../docs/guide/assets/robot-people.gif)
 
 Clip minh họa phòng MuJoCo từ repo mô phỏng robot `track4-sim-resources` của Track 4, do **Trần Đình Minh Vương (CAIR, lead mảng làm dữ liệu cho Imitation learning from Demonstrations)** phát triển. Phần chấm chạy world NumPy 2D và EKF bạn viết.
 
 ## Cài đặt
 
-Chạy từ thư mục `robot/`. Đổi `MSSV` thành mã số của bạn. Trên Windows, thay `source` bằng `\.venv\Scripts\Activate.ps1` và dùng `python` tương ứng. Máy cần Python 3.10+ và các gói trong requirements.txt. Sau khi cài gói, mô phỏng chạy offline.
+Chạy từ thư mục `src/robot/` với Python 3.10 trở lên. Đổi `MSSV` thành mã số của bạn. Sau khi cài gói, mô phỏng chạy offline.
+
+Trên Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_all.py check --mssv MSSV
+```
+
+Trong các lệnh sau, dùng `.\.venv\Scripts\python.exe` thay cho `python`. Nếu đã kích hoạt venv bằng `.\.venv\Scripts\Activate.ps1`, dùng `python`.
+
+Trên macOS hoặc Linux:
 
 ```bash
 python -m venv .venv
@@ -47,9 +59,9 @@ Quét offset 0–200 ms. So pose gần nhất, nội suy, và nội suy với of
 
 ### B · Chuyển động người và luật dừng
 
-So CV, CTRV và đứng yên theo từng kiểu người và horizon 1, 2, 3 s. Miss ở FDE > 0,5 m. Đối chiếu nhận định về CV với [bài đọc chung](../READING.md).
+So CV, CTRV và đứng yên theo từng kiểu người và horizon 1, 2, 3 s. Miss ở FDE > 0,5 m. Đối chiếu nhận định về CV với [bài đọc chung](../../docs/READING.md).
 
-Dùng khoảng cách bảo vệ Sₚ = Sₕ + Sᵣ + Sₛ + C + Z_d + Z_r, trong đó Sₕ = vₕ·(Tᵣ + Tₛ), Sᵣ = vᵣ·Tᵣ và Sₛ = vᵣ²/(2a). Luật xấu nhất lấy vₕ = 1,6 m/s. Luật dự đoán thay Sₕ bằng quãng người dự đoán tiến về robot và dùng Z_d = 3σ theo hướng tiếp cận. Với C = 0,1 m của world, Sₚ xấp xỉ 1,59 m ở luật xấu nhất. Khi lấy C = 1,2 m theo trường hợp vùng quét ngang của ISO 13855 §9.3, phép tính minh họa cho khoảng 2,69 m. Ở mức vₕ = 2,0 m/s được Marvel và Norcross thảo luận, giá trị là khoảng 2,95 m. Hai luật là bản rút gọn để dạy học, không phải chứng nhận an toàn. [Bài đọc về khoảng cách bảo vệ](../READING.md#theo-dõi-và-chẩn-đoán)
+Dùng khoảng cách bảo vệ Sₚ = Sₕ + Sᵣ + Sₛ + C + Z_d + Z_r, trong đó Sₕ = vₕ·(Tᵣ + Tₛ), Sᵣ = vᵣ·Tᵣ và Sₛ = vᵣ²/(2a). Luật xấu nhất lấy vₕ = 1,6 m/s. Luật dự đoán thay Sₕ bằng quãng người dự đoán tiến về robot và dùng Z_d = 3σ theo hướng tiếp cận. Với C = 0,1 m của world, Sₚ xấp xỉ 1,59 m ở luật xấu nhất. Khi lấy C = 1,2 m theo trường hợp vùng quét ngang của ISO 13855 §9.3, phép tính minh họa cho khoảng 2,69 m. Ở mức vₕ = 2,0 m/s được Marvel và Norcross thảo luận, giá trị là khoảng 2,95 m. Hai luật là bản rút gọn để dạy học, không phải chứng nhận an toàn. [Bài đọc về khoảng cách bảo vệ](../../docs/READING.md#theo-dõi-và-chẩn-đoán)
 
 Lệnh B đã chấm cả C = 0,1 và 1,2 m. Lọc `stops` của từng hàng theo `C` và `rule`. Báo số dừng sót, dừng thừa, số track thiếu và mẫu số. So độ phủ một phía 3σ với 99,87 % theo `coverage.cv_right` (người đi đều) và `coverage.cv_wrong` (ba kiểu còn lại), kèm số mẫu. Phân tích rủi ro khi đổi dừng thừa lấy ít lần can thiệp hơn.
 
@@ -59,4 +71,4 @@ Dự đoán NIS cửa sổ hay CUSUM báo sớm hơn và ở dạng lỗi nào. 
 
 ## Tự kiểm và nộp
 
-Dùng [mẫu báo cáo](report_template.md) và xem [quy tắc](RULES.md). Chạy `python verify.py --mssv MSSV --rerun` sau reveal. Hạn mặc định **23:59 ngày 10/12/2026 (UTC+7)**.
+Dùng [mẫu báo cáo](../../report/individual/ROBOT-template.md) và xem [quy tắc](RULES.md). Chạy `python verify.py --mssv MSSV --rerun` sau reveal. Hạn mặc định **23:59 ngày 10/12/2026 (UTC+7)**.

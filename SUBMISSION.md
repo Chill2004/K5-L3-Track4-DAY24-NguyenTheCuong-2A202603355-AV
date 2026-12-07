@@ -1,0 +1,23 @@
+# Nộp bài Day 24 · K5 L3–L4 · Track 4
+
+Bài nộp cá nhân. Mỗi học viên tự nộp URL fork Public cho một nhánh AV hoặc Robot. [Cách fork và clone](README.md#bắt-đầu).
+
+## Tên repo
+
+- AV dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-AV`.
+- Robot dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-ROBOT`.
+
+Chọn `L3` hoặc `L4` theo lớp. Viết họ tên liền, không dấu. Ví dụ `K5-L3-Track4-DAY24-NguyenVanAn-20241234-AV`.
+
+## Tệp nộp và bước kiểm
+
+- Giữ lời giải, `results.json`, `results/A.csv`, `results/B.csv`, `results/C.csv` và `results/runs.csv` trong thư mục nhánh. [AV](src/av/SUBMISSION.md) · [Robot](src/robot/SUBMISSION.md).
+- Đặt báo cáo tại `report/individual/<MSSV>_<HoTen>.md`. Dùng đúng MSSV đã truyền vào `--mssv`. [Chọn mẫu báo cáo](report/individual/README.md).
+- Giữ commit chẩn đoán trước `reveal`. Từ thư mục nhánh, chạy `python verify.py --mssv MSSV --rerun`. Xem [rubric](RUBRIC.md) cho các mục Coach đối chiếu riêng.
+- Nếu đã bắt đầu từ bố cục cũ, cập nhật fork rồi chuyển lời giải và các tệp kết quả vào nhánh tương ứng dưới `src/`. Chuyển báo cáo sang `report/individual/`, đổi tên theo mẫu và chạy lại verifier.
+
+## Gửi link
+
+Commit phần kết quả sau reveal và báo cáo. Chạy `git push origin HEAD`. Mở trang chính của fork trong cửa sổ ẩn danh để kiểm tra quyền xem, rồi nộp URL đó vào mục Day 24 Track 4 trên LMS theo thông báo của Key Coach.
+
+**Hạn mặc định 23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.

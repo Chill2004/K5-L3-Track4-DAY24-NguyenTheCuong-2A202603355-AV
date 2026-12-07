@@ -23,6 +23,6 @@ Các ngưỡng được dùng để tự kiểm kết quả tổng hợp. Điể
 
 ## Bonus
 
-`ci_heading` (+3), `retrodict` (+3), `cusum_delay` (+3). Trình bày có bằng chứng (+2), gồm lựa chọn [bonus Data-VF-lab24](../README.md) nếu làm. Tổng bonus tối đa +10.
+`ci_heading` (+3), `retrodict` (+3), `cusum_delay` (+3). Trình bày có bằng chứng (+2), gồm lựa chọn [bonus Data-VF-lab24](../../README.md#bonus-dữ-liệu-thật-tuỳ-chọn-data-vf-lab24) nếu làm. Tổng bonus tối đa +10.
 
-Áp dụng [trần 60](../RULES.md) khi vi phạm quy trình.
+Áp dụng [trần 60](../../RULES.md) khi vi phạm quy trình.

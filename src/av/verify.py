@@ -5,6 +5,7 @@ import csv
 import datetime as dt
 import json
 import math
+import re
 import subprocess
 import sys
 import run_lab as R
@@ -24,7 +25,7 @@ checks = []
 
 def check(name, ok, detail=''):
     checks.append(bool(ok))
-    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f' — {detail}' if detail else ''))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f' — {detail}' if detail else ''), flush=True)
     return bool(ok)
 
 
@@ -62,6 +63,9 @@ def grid(name, res, tuning, ev, expected):
             [p['model'] for p in r['predictions']] == list(MODELS) for r in tuning + ev)
             and all([b['p_star'] for b in r['brake']] == list(P_STARS) for r in tuning)
             and all([b['p_star'] for b in r['brake']] == [r['p_star']] for r in ev))
+        check('TN B có mẫu dự đoán cho mỗi mô hình và seed',
+              all(r['predictions'] and all(p.get('n_pred', 0) > 0 for p in r['predictions'])
+                  for r in tuning + ev))
     else:
         want = {(s, c['refine_tau']) for s in seeds for c in C_SETTINGS}
         have = [(r['seed'], r['refine_tau']) for r in tuning]
@@ -125,15 +129,31 @@ def check_results(res, mssv):
                   close(res['reveal'].get('rows'), R.reveal_rows(res['seeds']['eval'])))
     if all(k in res for k in R.SECTIONS):
         metrics = aggregate(res)
-        if 'nis_mean' in metrics:
+        if 'reveal' in res or 'nis_mean' in metrics:
             lo, hi = NIS_BAND
-            check('NIS/dof trong dải lý thuyết', lo <= metrics['nis_mean'] <= hi, f"{metrics['nis_mean']:.3f} ∈ [{lo}, {hi}]")
+            mean_nis = metrics.get('nis_mean')
+            detail = f'{mean_nis:.3f} ∈ [{lo}, {hi}]' if mean_nis is not None else 'Thiếu NIS/dof sau reveal'
+            check('NIS/dof trong dải lý thuyết', mean_nis is not None and lo <= mean_nis <= hi, detail)
         for key, limit in THRESHOLDS.items():
             if key not in metrics:
-                print(f'[INFO] {key}: chỉ chấm eval sau reveal trong mô phỏng 2D')
+                if 'reveal' in res:
+                    check(f'Ngưỡng {key}', False, 'Thiếu chỉ số eval sau reveal')
+                else:
+                    print(f'[INFO] {key}: chỉ chấm eval sau reveal trong mô phỏng 2D')
                 continue
             score = metrics[key]
             check(f'Ngưỡng {key}', score >= limit if key in SCORES else score <= limit, f'{score:.5f} / {limit:.5f}')
+
+
+def check_submission(res, mssv):
+    check('Đã reveal sau chẩn đoán', isinstance(res.get('reveal'), dict))
+    reports_dir = R.HERE.parents[1] / 'report' / 'individual'
+    pattern = re.compile(rf'{re.escape(mssv)}_[A-Za-z]+\.md')
+    reports = [path for path in reports_dir.glob(f'{mssv}_*.md')
+               if pattern.fullmatch(path.name) and path.is_file()]
+    check('Có đúng một báo cáo cá nhân theo MSSV',
+          len(reports) == 1 and bool(reports[0].read_text(encoding='utf-8-sig').strip()),
+          f'report/individual/{mssv}_HoTen.md')
 
 
 def check_runs(res):
@@ -156,15 +176,19 @@ def check_runs(res):
               and hits[-1]['solution_sha'] == res[name]['solution_sha'])
     if 'A' in commands:
         check('Nhật ký A chạy trước B và C', all(n not in commands or commands.index('A') < commands.index(n) for n in 'BC'))
-    if 'reveal' in commands:
-        check('Nhật ký diagnose trước reveal', 'diagnose' in commands and commands.index('diagnose') < commands.index('reveal')
-              and commands.count('diagnose') == res['diagnose']['attempt'])
+    if 'reveal' in res or 'reveal' in commands:
+        check('Nhật ký diagnose trước reveal',
+              'diagnose' in commands and 'reveal' in commands
+              and commands.index('diagnose') < commands.index('reveal')
+              and commands.count('diagnose') == res['diagnose']['attempt']
+              and commands.count('reveal') == res['reveal']['attempt'])
 
 
 def rerun(res):
     from av_lab.experiments import run_experiment, lag_from
     lag = lag_from(res['A']['chosen'])
     for name in R.SECTIONS:
+        print(f'[INFO] Đang chạy lại TN {name}…', flush=True)
         out = run_experiment(name, res['seeds'], lag=0.15 if name == 'A' else lag)
         actual = R.public_experiment(name, out, 'reveal' in res)
         saved = {k: v for k, v in res[name].items() if k not in BOOK}
@@ -178,14 +202,21 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mssv', required=True); p.add_argument('--rerun', action='store_true')
     args = p.parse_args(argv)
-    result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
-                            cwd=R.HERE, capture_output=True, text=True)
-    check('pytest TODO; bonus được skip', result.returncode == 0,
-          result.stdout.strip().splitlines()[-1] if result.stdout else result.stderr)
     try:
-        res = R.load(R.check_mssv(args.mssv))
-        check_results(res, args.mssv); check_runs(res)
-        if args.rerun:
+        mssv = R.check_mssv(args.mssv)
+        res = R.load(mssv)
+        check_submission(res, mssv)
+        check_results(res, mssv)
+        check_runs(res)
+        if all(checks):
+            result = subprocess.run(
+                [sys.executable, '-X', 'utf8', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
+                cwd=R.HERE, capture_output=True, encoding='utf-8',
+            )
+            summary = result.stdout.strip().splitlines()
+            check('pytest TODO; bonus được skip', result.returncode == 0,
+                  summary[-1] if summary else result.stderr)
+        if args.rerun and all(checks):
             rerun(res)
     except (ValueError, KeyError, TypeError, OSError, IndexError, NotImplementedError) as e:
         check('Cấu trúc và chạy lại kết quả', False, str(e))
