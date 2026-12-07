@@ -18,7 +18,7 @@
 ## C · Chẩn đoán
 
 - Dự đoán ban đầu. Dẫn commit chẩn đoán trước reveal, thời điểm hai bước và bảng đối chiếu trên eval.
-- So metric trước và sau bù, nêu xử lý khi dropout và sai số nhận diện.
+- Lọc hàng eval trong `results/C.csv`. So `pre_nis_mean` với `nis_mean` và `pre_mota` với `mota`. Dùng `diagnosis`, `correct` và `onset_error` để ghi nhận lỗi đoán sai hoặc sai thời điểm. Nêu giới hạn của cách xử lý dropout.
 - Nêu điều dự đoán đúng hoặc sai dựa trên dữ liệu.
 
 ## Giới hạn và tái lập

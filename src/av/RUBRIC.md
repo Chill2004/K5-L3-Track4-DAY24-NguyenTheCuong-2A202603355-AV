@@ -22,7 +22,7 @@ Câu hỏi bảo vệ mẫu. Vì sao NIS sau gating có thể lệch thấp? Khi
 - FDE@6 s ≤ 1,775 m
 - Độ đúng chẩn đoán ≥ 0,75
 
-HOTA, IDF1 và dải NIS/dof ảnh hưởng mục 6 điểm tái lập khi verifier báo FAIL. Mục 14 điểm ngưỡng eval tính theo hàng Hiệu quả.
+Ngưỡng chưa đạt hiện dưới dạng `WARN`. Coach tính mục **14 điểm ngưỡng eval** theo hàng Hiệu quả. HOTA, IDF1 và dải NIS/dof giúp chẩn đoán thêm. Mục **6 điểm tái lập** dựa vào việc verifier kiểm được hồ sơ, test và kết quả chạy lại, kể cả khi có `WARN` về hiệu năng.
 
 ## Bonus
 

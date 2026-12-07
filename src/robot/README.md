@@ -55,7 +55,7 @@ Trước từng thí nghiệm, dùng `predict` để ghi dự đoán ít nhất 
 
 ### A · Offset thời gian LiDAR
 
-Quét offset 0–200 ms. So pose gần nhất, nội suy, và nội suy với offset ước lượng. Báo ATE, NIS, NEES. Dự đoán đoạn thẳng hay đoạn quay nhạy hơn, kèm phép tính v·Δt và ω·Δt·r từ một trường hợp bạn đo.
+Quét offset 0–200 ms. So pose gần nhất, nội suy và nội suy với offset ước lượng. Dùng `results/A.csv` để báo ATE, NIS và NEES theo seed, offset và cấu hình. Chọn một offset trong bảng rồi minh họa v·Δt và ω·Δt·r. Ví dụ với Δt = 0,10 s và v = 0,5 m/s, sai lệch tịnh tiến là 0,05 m. Nếu lấy ω = 0,4 rad/s và beacon cách r = 3 m để minh họa, thành phần do quay là khoảng 0,12 m. Ghi rõ các giả định và dùng chúng để giải thích vì sao đoạn quay có thể nhạy hơn. Các metric CSV tổng hợp trên cả lượt chạy.
 
 ### B · Chuyển động người và luật dừng
 
@@ -67,7 +67,9 @@ Lệnh B đã chấm cả C = 0,1 và 1,2 m. Lọc `stops` của từng hàng th
 
 ### C · Phát hiện trôi
 
-Dự đoán NIS cửa sổ hay CUSUM báo sớm hơn và ở dạng lỗi nào. Đo trễ phát hiện và báo giả mỗi phút, ghi rõ cách xử lý lượt không phát hiện. Chạy C, `diagnose`, commit rồi `reveal`.
+Dự đoán NIS cửa sổ hay CUSUM báo sớm hơn và ở dạng lỗi nào. Sau TODO và bonus cuối, chạy `all` theo [checkpoint](CHECKPOINTS.md) để tạo lại A–C và chẩn đoán. Commit rồi mới `reveal`.
+
+Trong `results/C.csv`, so hai phương pháp trên **tuning** với cùng seed và ngưỡng `h`. Dùng `delay`, `false_alarms_per_min` và `delay_censored` để ghi rõ các lượt có lỗi mà phép thử chưa phát hiện. Sau reveal, báo riêng kết quả **eval** của cấu hình đã chốt.
 
 ## Tự kiểm và nộp
 

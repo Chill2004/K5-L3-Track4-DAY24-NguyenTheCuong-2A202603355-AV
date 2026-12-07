@@ -10,3 +10,5 @@ Bài cá nhân, thời lượng 3 giờ. Chọn [checkpoint AV](src/av/CHECKPOIN
 4. Tạo [báo cáo cá nhân](report/individual/README.md), chạy `python verify.py --mssv MSSV --rerun` và hoàn tất [nộp bài](SUBMISSION.md).
 
 Cả lượt `all` và `--rerun` đều chạy mô phỏng A–C. Chuẩn bị báo cáo từ các kết quả ở checkpoint, sau đó cập nhật số liệu sau reveal. Nếu chưa kịp chạy xong trong buổi, hoàn tất trước hạn nộp.
+
+Mỗi thư mục nhánh chỉ chạy một lệnh thí nghiệm hoặc verifier tại một thời điểm. Nếu gặp lỗi ghi tệp, khắc phục nguyên nhân rồi chạy lại đúng lệnh vừa lỗi. Giữ các dòng lỗi trong `runs.csv`. Số lượt trong kết quả đếm các lần ghi đầu ra thành công.

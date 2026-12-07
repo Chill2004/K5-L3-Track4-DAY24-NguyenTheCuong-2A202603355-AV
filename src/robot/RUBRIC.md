@@ -19,7 +19,7 @@
 - Trễ phát hiện ≤ 19,477 s
 - Báo giả ≤ 4,006 lần/phút
 
-Các ngưỡng được dùng để tự kiểm kết quả tổng hợp. Điểm báo cáo cần cả số liệu và lập luận.
+Các ngưỡng dùng để tự kiểm kết quả tổng hợp và hiện dưới dạng `WARN` khi chưa đạt. Verifier lấy sai số, trễ và báo giả cao nhất trên eval, lấy các tỷ lệ nhất quán và tracking thấp nhất, rồi tính độ đúng chẩn đoán trên toàn bộ seed eval. Điểm tái lập dựa trên khả năng chạy lại và chứng cứ quy trình. Điểm báo cáo cần cả số liệu và lập luận.
 
 ## Bonus
 

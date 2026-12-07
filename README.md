@@ -60,6 +60,8 @@ cd "TEN_REPO_FORK"
 
 3. Mở [README AV](src/av/README.md) hoặc [README Robot](src/robot/README.md). Tất cả lệnh Python chạy trong `src/av/` hoặc `src/robot/` tùy nhánh. Để dùng guide HTML offline, mở tệp `docs/guide/index.html` trong bản clone bằng trình duyệt.
 
+Trước checkpoint đầu, chạy `git var GIT_AUTHOR_IDENT` trong bản clone. Nếu Git báo `Author identity unknown`, đặt `git config --local user.name "Ho Va Ten"` và `git config --local user.email "EMAIL_GITHUB"`. Dùng email tài khoản hoặc địa chỉ noreply do GitHub cấp.
+
 ## Lịch buổi học (3 giờ)
 
 Sau TODO cuối, dành thời gian cho lượt `all` và verifier `--rerun`. Có thể hoàn tất nội dung báo cáo trong lúc máy chạy verifier. Nếu gần hết giờ trên lớp, ghi lại bước đang làm và hoàn tất trước hạn nộp.
@@ -112,12 +114,14 @@ Bản đầy đủ: [quy tắc chung](RULES.md) và quy tắc riêng của nhán
 > - **Chẩn đoán trước, xem đáp án sau.** `diagnose` phải ghi trước `reveal`. Ghi sau là bài bị giới hạn ở 60 điểm.
 > - **Chọn trên seed tuning, báo trên seed eval.** Dùng seed eval để chọn tham số là bài bị giới hạn ở 60 điểm.
 > - **Mọi so sánh phải ghi rõ theo metric nào và trong điều kiện nào.** Câu "đa mode tốt hơn" thiếu cả hai, nên không được tính điểm.
-> - **Mọi số trong báo cáo lấy từ file kết quả do code nộp sinh ra.** Không sửa tay file kết quả, không sửa hay xoá test, không sửa `verify.py`, file chạy thí nghiệm hay các file ghi "given".
+> - **Số đo thực nghiệm lấy từ kết quả do code nộp sinh ra.** Với phép tính minh họa, ghi công thức và giả định. Không sửa tay file kết quả, test, verifier, runner hoặc các file ghi "given".
 > - Không commit token, mật khẩu, khoá API hay dữ liệu thật.
 
 ## Nộp bài
 
 Chỉ nộp **một** nhánh. Tạo báo cáo trong `report/individual/`, chạy `python verify.py --mssv MSSV --rerun` từ thư mục nhánh và gửi URL fork theo [hướng dẫn nộp](SUBMISSION.md). Xem [rubric chung](RUBRIC.md) để biết phần Coach kiểm thủ công. Hạn mặc định là **23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
+
+`FAIL` báo lỗi hồ sơ, test hoặc tái lập. `WARN` báo chỉ số dưới mục tiêu hoặc vượt giới hạn sai số. Vẫn nộp hồ sơ hợp lệ khi có `WARN` và giải thích kết quả theo rubric.
 
 ## Bonus dữ liệu thật (tuỳ chọn): `Data-VF-lab24`
 
@@ -162,6 +166,7 @@ src/robot/                   mã, test và verifier nhánh Robot
 | `ModuleNotFoundError: av_lab` / `robot_lab` / `avsim` | chạy script từ sai thư mục | mọi lệnh chạy từ trong `src/av/` hoặc `src/robot/` |
 | Lệnh thí nghiệm báo thiếu dự đoán | chưa ghi dự đoán trước khi chạy | dùng lệnh `predict` trong checkpoint của nhánh và ghi dự đoán tối thiểu 40 ký tự |
 | `reveal` từ chối chạy | chưa có `diagnose` trong `results.json` | chạy `diagnose` trước; đây là luật của bài |
+| Runner báo lỗi ghi JSON hoặc CSV | tệp đang bị khóa hoặc đường dẫn ghi bị lỗi | đóng ứng dụng đang giữ tệp hoặc khôi phục đường dẫn, rồi chạy lại đúng lệnh vừa lỗi. Giữ nhật ký và kết quả máy sinh |
 | `verify.py` báo kết quả không khớp | sửa code sau lần chạy | nếu chưa reveal, theo [quy trình chốt kết quả](CHECKPOINTS.md#chốt-kết-quả-trước-khi-reveal). Nếu đã reveal, giữ nhật ký và báo Coach trước khi sửa tiếp |
 | NIS trung bình thấp hơn số chiều của số đo | nếu test đều PASS thì có thể không phải lỗi code, mà là hiện tượng bài muốn bạn giải thích | ghi vào báo cáo kèm số đo và cơ chế bạn đề xuất |
 

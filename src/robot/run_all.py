@@ -14,6 +14,9 @@ import numpy as np
 from robot_lab.world import student_seed
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from day24_io import append_run, atomic_text, exclusive_run, read_runs, successful_attempts
+
 RESULTS = HERE / 'results.json'
 RES_DIR = HERE / 'results'
 CODE, DAY = 'CS09', 24
@@ -68,7 +71,8 @@ def load(mssv):
 
 
 def save(res):
-    RESULTS.write_text(json.dumps(clean(res), ensure_ascii=False, indent=2), encoding='utf-8')
+    with atomic_text(RESULTS) as handle:
+        json.dump(clean(res), handle, ensure_ascii=False, indent=2)
 
 
 def git_commit():
@@ -82,17 +86,12 @@ def git_commit():
 
 def log_run(command, outcome):
     RES_DIR.mkdir(exist_ok=True)
-    path = RES_DIR / 'runs.csv'
-    new = not path.exists()
-    with path.open('a', newline='', encoding='utf-8') as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(RUNS_COLS)
-        w.writerow([now(), command, git_commit(), solution_sha(), outcome])
+    append_run(RES_DIR / 'runs.csv', RUNS_COLS, [now(), command, git_commit(), solution_sha(), outcome])
 
 
 def stamp(res, section, prediction=None):
-    result = {'time': now(), 'solution_sha': solution_sha(), 'attempt': res.get(section, {}).get('attempt', 0) + 1}
+    attempt = successful_attempts(RES_DIR / 'runs.csv', section) + 1
+    result = {'time': now(), 'solution_sha': solution_sha(), 'attempt': attempt}
     if prediction:
         result['prediction_sha'] = sha12(res['predictions'][prediction]['text'])
     return result
@@ -101,7 +100,7 @@ def stamp(res, section, prediction=None):
 def write_csv(name, rows):
     RES_DIR.mkdir(exist_ok=True)
     cols = sorted({k for r in rows for k in r})
-    with (RES_DIR / f'{name}.csv').open('w', newline='', encoding='utf-8') as f:
+    with atomic_text(RES_DIR / f'{name}.csv') as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         for row in clean(rows):
@@ -130,8 +129,8 @@ def run_section(res, name):
     need_prediction(res, name)
     out = run_experiment(name, res['seeds'])
     res[name] = {**public_experiment(name, out, 'reveal' in res), **stamp(res, name, name)}
-    save(res)
     write_csv(name, res[name]['rows'])
+    save(res)
     log_run(name, f"ok; lần {res[name]['attempt']}")
     print(f"Mô phỏng 2D · TN {name}: chọn trên tuning {out['chosen']}; "
           f"{sum(r['split'] == 'eval' for r in out['rows'])} dòng eval")
@@ -161,6 +160,8 @@ def run_reveal(res):
         raise ValueError('Phải ghi diagnose với thời điểm cũ hơn reveal')
     if res['diagnose']['solution_sha'] != solution_sha():
         raise ValueError('Lời giải đã đổi sau diagnose; cần chẩn đoán lại trước reveal')
+    if res['diagnose'].get('attempt') != successful_attempts(RES_DIR / 'runs.csv', 'diagnose'):
+        raise ValueError('Chẩn đoán chưa ghi đủ vào nhật ký. Chạy lại diagnose trước reveal.')
     rows = [{'seed': s, 'fault': dataset(int(s))[1]['fault']} for s in res['seeds']['eval']]
     if 'C' in res:
         from robot_lab.experiments import run_c
@@ -207,6 +208,15 @@ def main(argv=None):
         if name == 'predict':
             q.add_argument('experiment', choices=list(SECTIONS)); q.add_argument('text', nargs='+')
     args = p.parse_args(argv)
+    try:
+        with exclusive_run(RES_DIR.parent):
+            return run_command(args)
+    except (ValueError, OSError) as exc:
+        print(f'[FAIL] {exc}', file=sys.stderr)
+        return 1
+
+
+def run_command(args):
     command = args.command
     label = f'predict {args.experiment}' if command == 'predict' else command
     try:
@@ -239,7 +249,10 @@ def main(argv=None):
         log_run(label, 'ok')
         return 0
     except (ValueError, OSError, KeyError, NotImplementedError) as exc:
-        log_run(label, f'lỗi: {exc}')
+        try:
+            log_run(label, f'lỗi: {exc}')
+        except (OSError, ValueError) as log_error:
+            print(f'[FAIL] Không thể ghi nhật ký: {log_error}', file=sys.stderr)
         print(f'[FAIL] {exc}', file=sys.stderr)
         return 1
 

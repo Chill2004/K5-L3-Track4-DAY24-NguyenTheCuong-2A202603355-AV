@@ -14,6 +14,7 @@ Chọn `L3` hoặc `L4` theo lớp. Viết họ tên liền, không dấu. Ví d
 - Giữ lời giải, `results.json`, `results/A.csv`, `results/B.csv`, `results/C.csv` và `results/runs.csv` trong thư mục nhánh. [AV](src/av/SUBMISSION.md) · [Robot](src/robot/SUBMISSION.md).
 - Đặt báo cáo tại `report/individual/<MSSV>_<HoTen>.md`. Dùng đúng MSSV đã truyền vào `--mssv`. [Chọn mẫu báo cáo](report/individual/README.md).
 - Giữ commit chẩn đoán trước `reveal`. Từ thư mục nhánh, chạy `python verify.py --mssv MSSV --rerun`. Xem [rubric](RUBRIC.md) cho các mục Coach đối chiếu riêng.
+- Xử lý dòng `FAIL` trước khi nộp. Với `WARN` về hiệu năng, giữ kết quả máy sinh và giải thích trong báo cáo. Verifier vẫn kiểm tái lập khi hồ sơ hợp lệ.
 - Nếu đã bắt đầu từ bố cục cũ, cập nhật fork rồi chuyển lời giải và các tệp kết quả vào nhánh tương ứng dưới `src/`. Chuyển báo cáo sang `report/individual/`, đổi tên theo mẫu và chạy lại verifier.
 
 ## Gửi link

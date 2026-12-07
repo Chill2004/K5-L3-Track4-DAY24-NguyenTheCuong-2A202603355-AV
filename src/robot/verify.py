@@ -25,6 +25,22 @@ def check(name, ok, detail=''):
     return bool(ok)
 
 
+def check_threshold(key, value, limit, *, min_score=False, upper=None):
+    name = f'Ngưỡng {key}'
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+        check(name, False, 'Chỉ số phải là số hữu hạn')
+        return
+    ok = value >= limit if min_score else value <= limit
+    if upper is not None:
+        ok = ok and value <= upper
+    bound = f'[{limit}, {upper}]' if upper is not None else f'{"≥" if min_score else "≤"} {limit}'
+    detail = f'{value:.5f} / {bound}'
+    if ok:
+        check(name, True, detail)
+    else:
+        print(f'[WARN] {name} — {detail}', flush=True)
+
+
 def close(a, b):
     """So sánh đầy đủ schema và số liệu, sai số tuyệt đối 1e-4."""
     if isinstance(a, dict) and isinstance(b, dict):
@@ -104,17 +120,15 @@ def check_results(res, mssv):
             actual_reveal = [{'seed': seed, 'fault': dataset(int(seed))[1]['fault']} for seed in res['seeds']['eval']]
             check('Reveal khớp ground truth mô phỏng 2D', close(res['reveal'].get('rows'), R.clean(actual_reveal)))
     if all(k in res for k in R.SECTIONS):
-        thresholds = dict(THRESHOLDS)
         metrics = aggregate(res)
-        for key, limit in thresholds.items():
+        for key, limit in THRESHOLDS.items():
             if key not in metrics:
                 if 'reveal' in res:
                     check(f'Ngưỡng {key}', False, 'Thiếu chỉ số eval sau reveal')
                 else:
                     print(f'[INFO] {key}: chỉ chấm eval sau reveal trong mô phỏng 2D')
                 continue
-            score = metrics[key]
-            check(f'Ngưỡng {key}', score >= limit if key in SCORES else score <= limit, f'{score:.5f} / {limit:.5f}')
+            check_threshold(key, metrics[key], limit, min_score=key in SCORES)
 
 
 def check_submission(res, mssv):
@@ -132,11 +146,12 @@ def check_runs(res):
     path = R.RES_DIR / 'runs.csv'
     if not check('Nhật ký runs.csv tồn tại', path.exists()):
         return
-    with path.open(newline='', encoding='utf-8') as f:
-        reader = csv.DictReader(f); rows = list(reader)
+    columns, rows = R.read_runs(path)
+    if columns != R.RUNS_COLS:
+        check('Nhật ký đúng cột và tăng thời gian', False, 'Sai tiêu đề runs.csv')
+        return
     times = [dt.datetime.fromisoformat(r['time']) for r in rows]
-    check('Nhật ký đúng cột và tăng thời gian', reader.fieldnames == R.RUNS_COLS
-          and all(a <= b for a, b in zip(times, times[1:])))
+    check('Nhật ký đúng cột và tăng thời gian', all(a <= b for a, b in zip(times, times[1:])))
     successes = [r for r in rows if r['outcome'].startswith('ok')]
     commands = [r['command'] for r in successes]
     for name in R.SECTIONS:
@@ -173,25 +188,30 @@ def main(argv=None):
     p.add_argument('--mssv', required=True); p.add_argument('--rerun', action='store_true')
     args = p.parse_args(argv)
     try:
-        mssv = R.check_mssv(args.mssv)
-        res = R.load(mssv)
-        check_submission(res, mssv)
-        check_results(res, mssv)
-        check_runs(res)
-        if all(checks):
-            result = subprocess.run(
-                [sys.executable, '-X', 'utf8', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
-                cwd=R.HERE, capture_output=True, encoding='utf-8',
-            )
-            summary = result.stdout.strip().splitlines()
-            check('pytest TODO; bonus được skip', result.returncode == 0,
-                  summary[-1] if summary else result.stderr)
-        if args.rerun and all(checks):
-            rerun(res)
+        with R.exclusive_run(R.RES_DIR.parent):
+            verify(args)
     except (ValueError, KeyError, TypeError, OSError, IndexError, NotImplementedError) as e:
         check('Cấu trúc và chạy lại kết quả', False, str(e))
     print(f'{sum(checks)}/{len(checks)} mục PASS')
     return 0 if all(checks) else 1
+
+
+def verify(args):
+    mssv = R.check_mssv(args.mssv)
+    res = R.load(mssv)
+    check_submission(res, mssv)
+    check_results(res, mssv)
+    check_runs(res)
+    if all(checks):
+        result = subprocess.run(
+            [sys.executable, '-X', 'utf8', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
+            cwd=R.HERE, capture_output=True, encoding='utf-8',
+        )
+        summary = result.stdout.strip().splitlines()
+        check('pytest TODO; bonus được skip', result.returncode == 0,
+              summary[-1] if summary else result.stderr)
+    if args.rerun and all(checks):
+        rerun(res)
 
 
 if __name__ == '__main__':
