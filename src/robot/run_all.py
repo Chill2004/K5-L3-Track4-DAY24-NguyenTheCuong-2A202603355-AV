@@ -112,6 +112,9 @@ def need_prediction(res, name):
     p = res['predictions'].get(name)
     if not p or len(p.get('text', '')) < MIN_PREDICTION_CHARS or p.get('sha') != sha12(p['text']):
         raise ValueError(f'Cần predict {name} với ít nhất 40 ký tự trước thí nghiệm mô phỏng 2D')
+    if not successful_attempts(RES_DIR / 'runs.csv', f'predict {name}',
+                               not_before=dt.datetime.fromisoformat(p['time'])):
+        raise ValueError(f'Dự đoán {name} chưa ghi đủ vào nhật ký. Chạy lại predict {name} trước thí nghiệm.')
 
 
 def public_experiment(name, out, revealed=False):

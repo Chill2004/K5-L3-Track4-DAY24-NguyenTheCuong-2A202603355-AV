@@ -1,6 +1,7 @@
 """I/O shared by the AV and Robot lab commands."""
 from contextlib import contextmanager
 import csv
+from datetime import datetime
 from errno import EACCES, EAGAIN, EDEADLK, EWOULDBLOCK
 import os
 from pathlib import Path
@@ -64,10 +65,16 @@ def append_run(path, header, row):
         writer.writerow(row)
 
 
-def successful_attempts(path, command):
+def successful_attempts(path, command, *, not_before=None):
     if not path.exists() or not path.stat().st_size:
         return 0
     columns, rows = read_runs(path)
     if not columns or not {"command", "outcome"}.issubset(columns):
         raise ValueError("Nhật ký runs.csv thiếu cột command hoặc outcome.")
-    return sum(row["command"] == command and row["outcome"].startswith("ok") for row in rows)
+    if not_before is not None and "time" not in columns:
+        raise ValueError("Nhật ký runs.csv thiếu cột time.")
+    return sum(
+        row["command"] == command and row["outcome"].startswith("ok")
+        and (not_before is None or datetime.fromisoformat(row["time"]) >= not_before)
+        for row in rows
+    )

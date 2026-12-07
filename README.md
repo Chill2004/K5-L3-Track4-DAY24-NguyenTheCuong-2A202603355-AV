@@ -110,7 +110,7 @@ Bản đầy đủ: [quy tắc chung](RULES.md) và quy tắc riêng của nhán
 
 > [!IMPORTANT]
 > - **Seed cá nhân theo MSSV.** Mọi lệnh chạy thí nghiệm nhận `--mssv`. Seed tuning và seed eval sinh từ MSSV của bạn, nên bài của mỗi người khác nhau.
-> - **Ghi dự đoán trước khi chạy.** `predict A/B/C` phải có trước lần chạy thí nghiệm tương ứng; `runs.csv` lưu thứ tự đó.
+> - **Ghi dự đoán trước khi chạy.** `predict A/B/C` phải có trước lần chạy thí nghiệm tương ứng. Nếu lệnh `predict` báo `FAIL`, xử lý lỗi rồi chạy lại lệnh đó trước khi chạy thí nghiệm. `runs.csv` lưu thứ tự này.
 > - **Chẩn đoán trước, xem đáp án sau.** `diagnose` phải ghi trước `reveal`. Ghi sau là bài bị giới hạn ở 60 điểm.
 > - **Chọn trên seed tuning, báo trên seed eval.** Dùng seed eval để chọn tham số là bài bị giới hạn ở 60 điểm.
 > - **Mọi so sánh phải ghi rõ theo metric nào và trong điều kiện nào.** Câu "đa mode tốt hơn" thiếu cả hai, nên không được tính điểm.
@@ -182,5 +182,4 @@ VinUniversity · AI20K · Track 4.
 
 ## Góp ý bài lab (30 giây)
 
-- **L3:** mở [Form góp ý K5](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform), chọn **Track 4** và **L3 · Day24**.
-- **L4:** gửi góp ý qua kênh lớp do Key Coach công bố, ghi **L4 · Day24 · Track 4 · Sensor Fusion & Prediction**.
+[Góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform)

@@ -19,6 +19,8 @@ Chọn `L3` hoặc `L4` theo lớp. Viết họ tên liền, không dấu. Ví d
 
 ## Gửi link
 
-Commit phần kết quả sau reveal và báo cáo. Chạy `git push origin HEAD`. Mở trang chính của fork trong cửa sổ ẩn danh để kiểm tra quyền xem, rồi nộp URL đó vào mục Day 24 Track 4 trên LMS theo thông báo của Key Coach.
+1. Commit phần kết quả sau reveal và báo cáo. Chạy `git push origin HEAD`.
+2. Mở URL gốc của fork trong cửa sổ ẩn danh. Giữ nhánh GitHub tự mở và kiểm tra thấy commit cuối, báo cáo cá nhân và các tệp kết quả của nhánh lab đã chọn. Nếu bài nằm trên một nhánh Git khác, gộp nhánh đó vào nhánh mặc định của fork, giữ lịch sử commit chẩn đoán, rồi kiểm tra lại URL gốc.
+3. Nộp URL gốc của fork đã kiểm tra vào mục Day 24 Track 4 trên LMS theo thông báo của Key Coach.
 
 **Hạn mặc định 23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
