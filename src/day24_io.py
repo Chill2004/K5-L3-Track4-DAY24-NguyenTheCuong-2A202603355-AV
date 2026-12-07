@@ -3,8 +3,11 @@ from contextlib import contextmanager
 import csv
 from datetime import datetime
 from errno import EACCES, EAGAIN, EDEADLK, EWOULDBLOCK
+import json
 import os
 from pathlib import Path
+import re
+import subprocess
 from tempfile import NamedTemporaryFile
 
 
@@ -78,3 +81,37 @@ def successful_attempts(path, command, *, not_before=None):
         and (not_before is None or datetime.fromisoformat(row["time"]) >= not_before)
         for row in rows
     )
+
+
+def require_diagnosis_commit(directory, solution_path, res, *, revision=None):
+    """Return the commit containing the current diagnosis and solution before reveal."""
+    if revision is not None and not re.fullmatch(r"[0-9a-f]{4,64}", revision):
+        raise ValueError("Dòng reveal thành công trong runs.csv thiếu mã commit chẩn đoán hợp lệ.")
+
+    ref = "HEAD" if revision is None else revision
+    action = (
+        "Commit lời giải và results.json có chẩn đoán hiện tại trước khi chạy reveal."
+        if revision is None else "Giữ commit trước reveal trong lịch sử nhánh nộp."
+    )
+
+    def git(*args):
+        return subprocess.run(
+            ["git", *args], cwd=directory, capture_output=True, encoding="utf-8",
+            check=True, timeout=5,
+        ).stdout
+
+    try:
+        commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+        if revision is not None:
+            git("merge-base", "--is-ancestor", commit, "HEAD")
+        saved = json.loads(git("show", f"{commit}:./results.json"))
+        saved_solution = git("show", f"{commit}:./{solution_path}")
+    except (OSError, subprocess.SubprocessError, ValueError) as error:
+        raise ValueError(f"Thiếu commit chẩn đoán hợp lệ tại {ref}. {action}") from error
+
+    fields = ("lab", "code", "mssv", "seeds", "diagnose")
+    if (not isinstance(saved, dict) or "reveal" in saved
+            or any(saved.get(key) != res[key] for key in fields)
+            or saved_solution != (directory / solution_path).read_text(encoding="utf-8")):
+        raise ValueError(f"Commit chẩn đoán {ref} phải chứa đúng lời giải và chẩn đoán trước reveal. {action}")
+    return commit

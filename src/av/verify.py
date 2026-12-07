@@ -191,11 +191,21 @@ def check_runs(res):
     if 'A' in commands:
         check('Nhật ký A chạy trước B và C', all(n not in commands or commands.index('A') < commands.index(n) for n in 'BC'))
     if 'reveal' in res or 'reveal' in commands:
-        check('Nhật ký diagnose trước reveal',
-              'diagnose' in commands and 'reveal' in commands
-              and commands.index('diagnose') < commands.index('reveal')
-              and commands.count('diagnose') == res['diagnose']['attempt']
-              and commands.count('reveal') == res['reveal']['attempt'])
+        ordered = (
+            'diagnose' in commands and 'reveal' in commands
+            and commands.index('diagnose') < commands.index('reveal')
+            and commands.count('diagnose') == res['diagnose']['attempt']
+            and commands.count('reveal') == res['reveal']['attempt']
+        )
+        if check('Nhật ký diagnose trước reveal', ordered):
+            commits = dict.fromkeys(row['commit'] for row in successes if row['command'] == 'reveal')
+            try:
+                for commit in commits:
+                    R.diagnosis_commit(res, revision=commit)
+            except ValueError as error:
+                check('Commit chẩn đoán trước reveal', False, str(error))
+            else:
+                check('Commit chẩn đoán trước reveal', True)
 
 
 def rerun(res):

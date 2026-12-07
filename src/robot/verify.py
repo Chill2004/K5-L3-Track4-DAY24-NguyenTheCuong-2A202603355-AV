@@ -162,11 +162,21 @@ def check_runs(res):
         check(f'Nhật ký {name} khớp attempt/hash', bool(hits) and len(hits) == res[name]['attempt']
               and hits[-1]['solution_sha'] == res[name]['solution_sha'])
     if 'reveal' in res or 'reveal' in commands:
-        check('Nhật ký diagnose trước reveal',
-              'diagnose' in commands and 'reveal' in commands
-              and commands.index('diagnose') < commands.index('reveal')
-              and commands.count('diagnose') == res['diagnose']['attempt']
-              and commands.count('reveal') == res['reveal']['attempt'])
+        ordered = (
+            'diagnose' in commands and 'reveal' in commands
+            and commands.index('diagnose') < commands.index('reveal')
+            and commands.count('diagnose') == res['diagnose']['attempt']
+            and commands.count('reveal') == res['reveal']['attempt']
+        )
+        if check('Nhật ký diagnose trước reveal', ordered):
+            commits = dict.fromkeys(row['commit'] for row in successes if row['command'] == 'reveal')
+            try:
+                for commit in commits:
+                    R.diagnosis_commit(res, revision=commit)
+            except ValueError as error:
+                check('Commit chẩn đoán trước reveal', False, str(error))
+            else:
+                check('Commit chẩn đoán trước reveal', True)
 
 
 def rerun(res):

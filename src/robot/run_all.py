@@ -15,10 +15,11 @@ from robot_lab.world import student_seed
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from day24_io import append_run, atomic_text, exclusive_run, read_runs, successful_attempts
+from day24_io import append_run, atomic_text, exclusive_run, read_runs, require_diagnosis_commit, successful_attempts
 
 RESULTS = HERE / 'results.json'
 RES_DIR = HERE / 'results'
+SOLUTION_PATH = 'robot_lab/solution.py'
 CODE, DAY = 'CS09', 24
 N_TUNE, N_EVAL = 4, 4
 MIN_PREDICTION_CHARS = 40
@@ -35,7 +36,7 @@ def sha12(text):
 
 
 def solution_sha():
-    return sha12((HERE / 'robot_lab' / 'solution.py').read_text(encoding='utf-8'))
+    return sha12((HERE / SOLUTION_PATH).read_text(encoding='utf-8'))
 
 
 def clean(value):
@@ -84,9 +85,14 @@ def git_commit():
         return ''
 
 
-def log_run(command, outcome):
+def log_run(command, outcome, *, commit=None):
     RES_DIR.mkdir(exist_ok=True)
-    append_run(RES_DIR / 'runs.csv', RUNS_COLS, [now(), command, git_commit(), solution_sha(), outcome])
+    recorded_commit = git_commit() if commit is None else commit
+    append_run(RES_DIR / 'runs.csv', RUNS_COLS, [now(), command, recorded_commit, solution_sha(), outcome])
+
+
+def diagnosis_commit(res, *, revision=None):
+    return require_diagnosis_commit(HERE, SOLUTION_PATH, res, revision=revision)
 
 
 def stamp(res, section, prediction=None):
@@ -165,6 +171,7 @@ def run_reveal(res):
         raise ValueError('Lời giải đã đổi sau diagnose; cần chẩn đoán lại trước reveal')
     if res['diagnose'].get('attempt') != successful_attempts(RES_DIR / 'runs.csv', 'diagnose'):
         raise ValueError('Chẩn đoán chưa ghi đủ vào nhật ký. Chạy lại diagnose trước reveal.')
+    commit = diagnosis_commit(res)
     rows = [{'seed': s, 'fault': dataset(int(s))[1]['fault']} for s in res['seeds']['eval']]
     if 'C' in res:
         from robot_lab.experiments import run_c
@@ -173,7 +180,7 @@ def run_reveal(res):
         write_csv('C', res['C']['rows'])
     res['reveal'] = {**stamp(res, 'reveal'), 'diagnosis_time': res['diagnose']['time'], 'rows': clean(rows)}
     save(res)
-    log_run('reveal', 'ok')
+    log_run('reveal', 'ok', commit=commit)
     print('Mô phỏng 2D · Ground truth sau chẩn đoán:', clean(rows))
 
 
