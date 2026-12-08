@@ -9,7 +9,9 @@
 
 ---
 
-**Day 24 (10/12/2026) · CS09 Sensor Fusion & Motion Prediction · Bài nộp cá nhân.** Bạn chọn **một** trong hai nhánh và làm hết nhánh đó. Hai nhánh có cùng mục tiêu:
+**Day 24 (10/12/2026) · CS09 Sensor Fusion & Motion Prediction · Bài nộp cá nhân.** Chọn **AV** hoặc **Robot** làm nhánh chính. **Hoàn thành cả hai nhánh sẽ được cộng điểm.** Xem [quy định điểm cộng](RUBRIC.md#điểm-cộng-khi-hoàn-thành-cả-hai-nhánh).
+
+Hai nhánh có cùng mục tiêu:
 
 - tự viết EKF, phép kiểm nhất quán (NIS, NEES, độ trắng của innovation), bước liên kết số đo và bộ dự đoán quỹ đạo;
 - xử lý thời gian: trễ của cảm biến, bộ đệm, offset thời gian;
@@ -119,7 +121,7 @@ Bản đầy đủ: [quy tắc chung](RULES.md) và quy tắc riêng của nhán
 
 ## Nộp bài
 
-Chỉ nộp **một** nhánh. Tạo báo cáo trong `report/individual/`, chạy `python verify.py --mssv MSSV --rerun` từ thư mục nhánh và gửi URL fork theo [hướng dẫn nộp](SUBMISSION.md). Xem [rubric chung](RUBRIC.md) để biết phần Coach kiểm thủ công. Hạn mặc định là **23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
+Nộp bài của nhánh chính. Nếu hoàn thành cả hai nhánh, gửi minh chứng của nhánh còn lại theo hướng dẫn của Key Coach. Tạo báo cáo trong `report/individual/`, chạy `python verify.py --mssv MSSV --rerun` từ thư mục nhánh và gửi URL fork theo [hướng dẫn nộp](SUBMISSION.md). Xem [rubric chung](RUBRIC.md) để biết phần Coach kiểm thủ công. Hạn mặc định là **23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
 
 `FAIL` báo lỗi hồ sơ, test hoặc tái lập. `WARN` báo chỉ số dưới mục tiêu hoặc vượt giới hạn sai số. Vẫn nộp hồ sơ hợp lệ khi có `WARN` và giải thích kết quả theo rubric.
 
