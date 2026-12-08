@@ -7,7 +7,7 @@
 
 - Dự đoán, dấu thời gian, cơ chế và điều kiện.
 - Bảng cấu hình × split × metric kèm đơn vị. Nêu tiêu chí chọn trên tuning và kết quả eval.
-- Một phép tính v·Δt, ω·Δt·r và liên hệ với đoạn quay. Đối chiếu dự đoán.
+- Chọn Δt từ một hàng trong `results/A.csv`. Minh họa v·Δt và ω·Δt·r với v, ω và r đã nêu rõ. Dùng các phép tính để giải thích độ nhạy khi quay, rồi đối chiếu dự đoán bằng các metric tổng hợp trong CSV.
 
 ## B · Quỹ đạo và quyết định
 
@@ -18,7 +18,7 @@
 ## C · Chẩn đoán
 
 - Dự đoán ban đầu. Dẫn commit chẩn đoán trước reveal, thời điểm hai bước và bảng đối chiếu trên eval.
-- So độ trễ và báo giả giữa NIS cửa sổ và CUSUM. Ghi lượng lượt không phát hiện.
+- Trên tuning, so độ trễ và báo giả giữa NIS cửa sổ và CUSUM với cùng seed và `h`. Đếm lượt không phát hiện bằng `delay_censored`. Trên eval, báo riêng cấu hình đã chốt.
 - Nêu điều dự đoán đúng hoặc sai dựa trên dữ liệu.
 
 ## Giới hạn và tái lập

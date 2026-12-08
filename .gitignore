@@ -1,6 +1,10 @@
 __pycache__/
 .pytest_cache/
 .venv/
+.env
+.env.*
+.day24.lock
+.day24-*.tmp
 *.py[cod]
 .DS_Store
 data/

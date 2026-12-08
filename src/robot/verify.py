@@ -5,6 +5,7 @@ import csv
 import datetime as dt
 import json
 import math
+import re
 import subprocess
 import sys
 import run_all as R
@@ -20,8 +21,24 @@ checks = []
 
 def check(name, ok, detail=''):
     checks.append(bool(ok))
-    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f' — {detail}' if detail else ''))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f' — {detail}' if detail else ''), flush=True)
     return bool(ok)
+
+
+def check_threshold(key, value, limit, *, min_score=False, upper=None):
+    name = f'Ngưỡng {key}'
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+        check(name, False, 'Chỉ số phải là số hữu hạn')
+        return
+    ok = value >= limit if min_score else value <= limit
+    if upper is not None:
+        ok = ok and value <= upper
+    bound = f'[{limit}, {upper}]' if upper is not None else f'{"≥" if min_score else "≤"} {limit}'
+    detail = f'{value:.5f} / {bound}'
+    if ok:
+        check(name, True, detail)
+    else:
+        print(f'[WARN] {name} — {detail}', flush=True)
 
 
 def close(a, b):
@@ -103,25 +120,38 @@ def check_results(res, mssv):
             actual_reveal = [{'seed': seed, 'fault': dataset(int(seed))[1]['fault']} for seed in res['seeds']['eval']]
             check('Reveal khớp ground truth mô phỏng 2D', close(res['reveal'].get('rows'), R.clean(actual_reveal)))
     if all(k in res for k in R.SECTIONS):
-        thresholds = dict(THRESHOLDS)
         metrics = aggregate(res)
-        for key, limit in thresholds.items():
+        for key, limit in THRESHOLDS.items():
             if key not in metrics:
-                print(f'[INFO] {key}: chỉ chấm eval sau reveal trong mô phỏng 2D')
+                if 'reveal' in res:
+                    check(f'Ngưỡng {key}', False, 'Thiếu chỉ số eval sau reveal')
+                else:
+                    print(f'[INFO] {key}: chỉ chấm eval sau reveal trong mô phỏng 2D')
                 continue
-            score = metrics[key]
-            check(f'Ngưỡng {key}', score >= limit if key in SCORES else score <= limit, f'{score:.5f} / {limit:.5f}')
+            check_threshold(key, metrics[key], limit, min_score=key in SCORES)
+
+
+def check_submission(res, mssv):
+    check('Đã reveal sau chẩn đoán', isinstance(res.get('reveal'), dict))
+    reports_dir = R.HERE.parents[1] / 'report' / 'individual'
+    pattern = re.compile(rf'{re.escape(mssv)}_[A-Za-z]+\.md')
+    reports = [path for path in reports_dir.glob(f'{mssv}_*.md')
+               if pattern.fullmatch(path.name) and path.is_file()]
+    check('Có đúng một báo cáo cá nhân theo MSSV',
+          len(reports) == 1 and bool(reports[0].read_text(encoding='utf-8-sig').strip()),
+          f'report/individual/{mssv}_HoTen.md')
 
 
 def check_runs(res):
     path = R.RES_DIR / 'runs.csv'
     if not check('Nhật ký runs.csv tồn tại', path.exists()):
         return
-    with path.open(newline='', encoding='utf-8') as f:
-        reader = csv.DictReader(f); rows = list(reader)
+    columns, rows = R.read_runs(path)
+    if columns != R.RUNS_COLS:
+        check('Nhật ký đúng cột và tăng thời gian', False, 'Sai tiêu đề runs.csv')
+        return
     times = [dt.datetime.fromisoformat(r['time']) for r in rows]
-    check('Nhật ký đúng cột và tăng thời gian', reader.fieldnames == R.RUNS_COLS
-          and all(a <= b for a, b in zip(times, times[1:])))
+    check('Nhật ký đúng cột và tăng thời gian', all(a <= b for a, b in zip(times, times[1:])))
     successes = [r for r in rows if r['outcome'].startswith('ok')]
     commands = [r['command'] for r in successes]
     for name in R.SECTIONS:
@@ -131,15 +161,29 @@ def check_runs(res):
         hits = [r for r in successes if r['command'] == name]
         check(f'Nhật ký {name} khớp attempt/hash', bool(hits) and len(hits) == res[name]['attempt']
               and hits[-1]['solution_sha'] == res[name]['solution_sha'])
-    if 'reveal' in commands:
-        check('Nhật ký diagnose trước reveal', 'diagnose' in commands and commands.index('diagnose') < commands.index('reveal')
-              and commands.count('diagnose') == res['diagnose']['attempt'])
+    if 'reveal' in res or 'reveal' in commands:
+        ordered = (
+            'diagnose' in commands and 'reveal' in commands
+            and commands.index('diagnose') < commands.index('reveal')
+            and commands.count('diagnose') == res['diagnose']['attempt']
+            and commands.count('reveal') == res['reveal']['attempt']
+        )
+        if check('Nhật ký diagnose trước reveal', ordered):
+            commits = dict.fromkeys(row['commit'] for row in successes if row['command'] == 'reveal')
+            try:
+                for commit in commits:
+                    R.diagnosis_commit(res, revision=commit)
+            except ValueError as error:
+                check('Commit chẩn đoán trước reveal', False, str(error))
+            else:
+                check('Commit chẩn đoán trước reveal', True)
 
 
 def rerun(res):
     from robot_lab.experiments import run_experiment, dataset, diagnostic_signals
     from robot_lab.solution import diagnose
     for name in R.SECTIONS:
+        print(f'[INFO] Đang chạy lại TN {name}…', flush=True)
         actual = R.public_experiment(name, run_experiment(name, res['seeds']), 'reveal' in res)
         saved = {k: v for k, v in res[name].items() if k not in BOOK}
         check(f'Chạy lại TN {name}, dung sai {TOL}', close(saved, actual))
@@ -153,18 +197,31 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--mssv', required=True); p.add_argument('--rerun', action='store_true')
     args = p.parse_args(argv)
-    result = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
-                            cwd=R.HERE, capture_output=True, text=True)
-    check('pytest TODO; bonus được skip', result.returncode == 0, result.stdout.strip().splitlines()[-1] if result.stdout else result.stderr)
     try:
-        res = R.load(R.check_mssv(args.mssv))
-        check_results(res, args.mssv); check_runs(res)
-        if args.rerun:
-            rerun(res)
+        with R.exclusive_run(R.RES_DIR.parent):
+            verify(args)
     except (ValueError, KeyError, TypeError, OSError, IndexError, NotImplementedError) as e:
         check('Cấu trúc và chạy lại kết quả', False, str(e))
     print(f'{sum(checks)}/{len(checks)} mục PASS')
     return 0 if all(checks) else 1
+
+
+def verify(args):
+    mssv = R.check_mssv(args.mssv)
+    res = R.load(mssv)
+    check_submission(res, mssv)
+    check_results(res, mssv)
+    check_runs(res)
+    if all(checks):
+        result = subprocess.run(
+            [sys.executable, '-X', 'utf8', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests'],
+            cwd=R.HERE, capture_output=True, encoding='utf-8',
+        )
+        summary = result.stdout.strip().splitlines()
+        check('pytest TODO; bonus được skip', result.returncode == 0,
+              summary[-1] if summary else result.stderr)
+    if args.rerun and all(checks):
+        rerun(res)
 
 
 if __name__ == '__main__':

@@ -11,14 +11,14 @@
 
 ## B · Quỹ đạo và quyết định
 
-- Dự đoán ban đầu. Bảng theo mô hình, horizon và p*.
+- Dự đoán ban đầu. Bảng ADE tổng hợp và FDE theo mốc cho ba mô hình. Bảng chi phí cảnh báo của đa mode theo p* trên tuning.
 - Đối chiếu ADE/FDE, miss, minFDE và brier-minFDE với chi phí cảnh báo. So p* chọn trên tuning với 0,2. Bàn về độ hiệu chỉnh xác suất và điều kiện cảnh báo đúng.
 - Ghi split, metric, đơn vị và cơ chế giải thích.
 
 ## C · Chẩn đoán
 
 - Dự đoán ban đầu. Dẫn commit chẩn đoán trước reveal, thời điểm hai bước và bảng đối chiếu trên eval.
-- So metric trước và sau bù, nêu xử lý khi dropout và sai số nhận diện.
+- Lọc hàng eval trong `results/C.csv`. So `pre_nis_mean` với `nis_mean` và `pre_mota` với `mota`. Dùng `diagnosis`, `correct` và `onset_error` để ghi nhận lỗi đoán sai hoặc sai thời điểm. Nêu giới hạn của cách xử lý dropout.
 - Nêu điều dự đoán đúng hoặc sai dựa trên dữ liệu.
 
 ## Giới hạn và tái lập
