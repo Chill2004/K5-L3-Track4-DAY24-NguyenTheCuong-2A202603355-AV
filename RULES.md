@@ -1,6 +1,6 @@
 # Quy tắc chung · Day 24
 
-- Làm cá nhân. Chọn một trong [AV](src/av/README.md) và [Robot](src/robot/README.md). Dùng cùng MSSV cho mọi lệnh trong nhánh đã chọn.
+- Làm cá nhân. Chọn [AV](src/av/README.md) hoặc [Robot](src/robot/README.md) làm nhánh chính. Làm thêm nhánh còn lại được [cộng điểm](RUBRIC.md#điểm-cộng-khi-hoàn-thành-cả-hai-nhánh). Dùng cùng MSSV cho mọi lệnh ở cả hai nhánh.
 - Chỉ viết phần thân giữa các mốc TODO và BONUS trong solution.py. Giữ nguyên chữ ký hàm, test, verifier, runner, scaffold, mô phỏng, mã chấm thí nghiệm và `src/day24_io.py`.
 - Mỗi dự đoán A, B, C có ít nhất 40 ký tự. Ghi trước lần chạy tương ứng, nêu cơ chế, metric và điều kiện. Khi bàn luận kết quả, đối chiếu lại dự đoán ban đầu.
 - Chọn cấu hình trên tuning. Dùng eval để báo kết quả khi cấu hình đã cố định. Giữ toàn bộ dấu vết chạy do CLI sinh ra, kể cả các lượt lỗi.

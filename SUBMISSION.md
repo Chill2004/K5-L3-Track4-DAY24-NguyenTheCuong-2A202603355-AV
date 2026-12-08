@@ -1,11 +1,13 @@
 # Nộp bài Day 24 · K5 L3–L4 · Track 4
 
-Bài nộp cá nhân. Mỗi học viên tự nộp URL fork Public cho một nhánh AV hoặc Robot. [Cách fork và clone](README.md#bắt-đầu).
+Bài nộp cá nhân. Chọn AV hoặc Robot làm nhánh chính để đặt tên fork, chạy bộ kiểm và nộp báo cáo. Mỗi học viên tự nộp URL fork Public của mình. [Cách fork và clone](README.md#bắt-đầu).
+
+Nếu hoàn thành cả hai nhánh, nộp nhánh chính theo các bước dưới đây và gửi minh chứng của nhánh còn lại theo hướng dẫn của Key Coach để nhận [điểm cộng](RUBRIC.md#điểm-cộng-khi-hoàn-thành-cả-hai-nhánh).
 
 ## Tên repo
 
-- AV dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-AV`.
-- Robot dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-ROBOT`.
+- Nhánh chính AV dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-AV`.
+- Nhánh chính Robot dùng `K5-<Level>-Track4-DAY24-HoVaTen-MSSV-ROBOT`.
 
 Chọn `L3` hoặc `L4` theo lớp. Viết họ tên liền, không dấu. Ví dụ `K5-L3-Track4-DAY24-NguyenVanAn-20241234-AV`.
 
