@@ -121,7 +121,7 @@ Bản đầy đủ: [quy tắc chung](RULES.md) và quy tắc riêng của nhán
 
 ## Nộp bài
 
-Nộp bài của nhánh chính. Nếu hoàn thành cả hai nhánh, gửi minh chứng của nhánh còn lại theo hướng dẫn của Key Coach. Tạo báo cáo trong `report/individual/`, chạy `python verify.py --mssv MSSV --rerun` từ thư mục nhánh và gửi URL fork theo [hướng dẫn nộp](SUBMISSION.md). Xem [rubric chung](RUBRIC.md) để biết phần Coach kiểm thủ công. Hạn mặc định là **23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
+Nộp bài của nhánh chính. Nếu hoàn thành cả hai nhánh, giữ nhánh phụ trong cùng fork, chạy `python verify.py --mssv MSSV --rerun` trong thư mục của cả hai nhánh và thêm mục `# Nhánh phụ` vào cuối cùng tệp báo cáo. Tạo báo cáo trong `report/individual/`, chạy `python verify.py --mssv MSSV --rerun` từ thư mục nhánh và gửi URL fork theo [hướng dẫn nộp](SUBMISSION.md). Xem [rubric chung](RUBRIC.md) để biết phần Coach kiểm thủ công. Hạn mặc định là **23:59 ngày 10/12/2026 (UTC+7)**, trừ khi Key Coach thông báo mốc khác.
 
 `FAIL` báo lỗi hồ sơ, test hoặc tái lập. `WARN` báo chỉ số dưới mục tiêu hoặc vượt giới hạn sai số. Vẫn nộp hồ sơ hợp lệ khi có `WARN` và giải thích kết quả theo rubric.
 

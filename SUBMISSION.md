@@ -2,7 +2,7 @@
 
 Bài nộp cá nhân. Chọn AV hoặc Robot làm nhánh chính để đặt tên fork, chạy bộ kiểm và nộp báo cáo. Mỗi học viên tự nộp URL fork Public của mình. [Cách fork và clone](README.md#bắt-đầu).
 
-Nếu hoàn thành cả hai nhánh, nộp nhánh chính theo các bước dưới đây và gửi minh chứng của nhánh còn lại theo hướng dẫn của Key Coach để nhận [điểm cộng](RUBRIC.md#điểm-cộng-khi-hoàn-thành-cả-hai-nhánh).
+Nếu hoàn thành cả hai nhánh, đặt tên fork theo nhánh chính, giữ nhánh phụ trong cùng fork, chạy `python verify.py --mssv MSSV --rerun` trong thư mục của cả hai nhánh và thêm mục `# Nhánh phụ` vào cuối cùng tệp báo cáo. Nộp một URL fork như bình thường để nhận [điểm cộng](RUBRIC.md#điểm-cộng-khi-hoàn-thành-cả-hai-nhánh).
 
 ## Tên repo
 
